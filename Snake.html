@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>স্নেক গেম</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 8px; color: #38bdf8; }
+    .score-board {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      background: #1e293b;
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+    canvas {
+      background: #020617;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      touch-action: none;
+    }
+    .controls {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      gap: 8px;
+    }
+    button {
+      height: 54px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    button:active { background: #0284c7; }
+    .empty { background: transparent; pointer-events: none; }
+    .restart-btn {
+      margin-top: 12px;
+      padding: 10px 20px;
+      height: auto;
+      font-size: 0.95rem;
+      background: #0284c7;
+    }
+  </style>
+</head>
+<body>
+  <h1>🐍 স্নেক গেম</h1>
+  <div class="score-board">স্কোর: <span id="score">0</span></div>
+  <canvas id="game" width="320" height="320"></canvas>
+
+  <div class="controls">
+    <div class="empty"></div>
+    <button onclick="setDir(0, -1)">▲</button>
+    <div class="empty"></div>
+    <button onclick="setDir(-1, 0)">◀</button>
+    <button onclick="setDir(0, 1)">▼</button>
+    <button onclick="setDir(1, 0)">▶</button>
+  </div>
+
+  <button class="restart-btn" onclick="resetGame()">নতুন করে শুরু করুন</button>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+
+    const gridSize = 16;
+    const tileCount = canvas.width / gridSize;
+
+    let snake, food, dx, dy, score, gameOver, loopId;
+
+    function resetGame() {
+      snake = [{ x: 10, y: 10 }];
+      food = randomFood();
+      dx = 1;
+      dy = 0;
+      score = 0;
+      gameOver = false;
+      scoreEl.textContent = score;
+      clearInterval(loopId);
+      loopId = setInterval(update, 140);
+    }
+
+    function randomFood() {
+      return {
+        x: Math.floor(Math.random() * tileCount),
+        y: Math.floor(Math.random() * tileCount)
+      };
+    }
+
+    function setDir(newDx, newDy) {
+      if (newDx === -dx && newDy === -dy) return;
+      dx = newDx;
+      dy = newDy;
+    }
+
+    function update() {
+      if (gameOver) return;
+
+      const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+      if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+        gameOver = true;
+        alert("গেম ওভার! আপনার স্কোর: " + score);
+        return;
+      }
+
+      for (let part of snake) {
+        if (head.x === part.x && head.y === part.y) {
+          gameOver = true;
+          alert("গেম ওভার! আপনার স্কোর: " + score);
+          return;
+        }
+      }
+
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        scoreEl.textContent = score;
+        food = randomFood();
+      } else {
+        snake.pop();
+      }
+
+      draw();
+    }
+
+    function draw() {
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#f43f5e";
+      ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize - 2, gridSize - 2);
+
+      ctx.fillStyle = "#22c55e";
+      snake.forEach((part, idx) => {
+        ctx.fillStyle = idx === 0 ? "#4ade80" : "#22c55e";
+        ctx.fillRect(part.x * gridSize, part.y * gridSize, gridSize - 2, gridSize - 2);
+      });
+    }
+
+    resetGame();
+  </script>
+</body>
+</html>
